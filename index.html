@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hizmet PLUS Not Paneli</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --bg:        #0F172A;
+  --surface:   #1E293B;
+  --surface2:  #162032;
+  --surface3:  #243047;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.10);
+  --accent:    #8B5CF6;
+  --accent2:   #A78BFA;
+  --accent-glow: rgba(139,92,246,0.25);
+  --green:     #10B981;
+  --green-bg:  rgba(16,185,129,0.12);
+  --amber:     #F59E0B;
+  --amber-bg:  rgba(245,158,11,0.12);
+  --blue:      #3B82F6;
+  --blue-bg:   rgba(59,130,246,0.12);
+  --red:       #EF4444;
+  --text:      #F8FAFC;
+  --text-soft: #E2E8F0;
+  --text-muted:#94A3B8;
+  --text-dim:  #475569;
+  --radius:    12px;
+  --radius-sm: 8px;
+  --sidebar-w: 220px;
+  --header-h:  56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Open Sans',sans-serif;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.3);border-radius:99px;}
+
+/* ── HEADER ── */
+.header{
+  background:rgba(30,41,59,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  height:var(--header-h);
+  padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:200;
+}
+.header-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.brand-name{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;color:var(--text);letter-spacing:-.3px;}
+.brand-sub{font-size:10px;color:var(--text-dim);font-weight:400;letter-spacing:.4px;}
+
+.header-center{flex:1;display:flex;justify-content:center;}
+.search-bar{
+  width:260px;max-width:100%;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border2);
+  border-radius:var(--radius-sm);
+  display:flex;align-items:center;gap:8px;
+  padding:7px 12px;
+  transition:border-color .2s,box-shadow .2s;
+  cursor:text;
+}
+.search-bar:hover{border-color:rgba(139,92,246,0.4);}
+.search-bar svg{width:14px;height:14px;opacity:.4;flex-shrink:0;}
+.search-bar span{font-size:12px;color:var(--text-dim);}
+
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.new-task-btn{
+  padding:7px 14px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--accent),#6D28D9);
+  border:none;color:#fff;
+  font-family:'Open Sans',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:6px;
+  box-shadow:0 2px 14px var(--accent-glow);
+  transition:box-shadow .2s,transform .15s;
+  white-space:nowrap;
+}
+.new-task-btn:hover{box-shadow:0 4px 24px rgba(139,92,246,0.5);transform:translateY(-1px);}
+.avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#6D28D9);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:#fff;
+  cursor:pointer;flex-shrink:0;
+  border:2px solid rgba(139,92,246,0.4);
+}
+.menu-btn{
+  display:none;width:34px;height:34px;border-radius:var(--radius-sm);
+  border:1px solid var(--border2);background:var(--surface);
+  color:var(--text-muted);cursor:pointer;font-size:18px;
+  align-items:center;justify-content:center;flex-shrink:0;
+}
+
+/* ── LAYOUT ── */
+.layout{
+  display:grid;
+  grid-template-columns:var(--sidebar-w) 1fr;
+  min-height:calc(100dvh - var(--header-h));
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  height:calc(100dvh - var(--header-h));
+  position:sticky;top:var(--header-h);
+  overflow:hidden;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  flex-shrink:0;
+}
+.sidebar-section{padding:16px 12px 8px;border-bottom:1px solid var(--border);}
+.sidebar-label{
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text-dim);padding:12px 14px 6px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.nav-list{padding:6px 8px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 11px;border-radius:var(--radius-sm);
+  font-size:13px;color:var(--text-muted);
+  cursor:pointer;transition:all .15s;
+  margin-bottom:2px;user-select:none;
+  position:relative;
+}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text-soft);}
+.nav-item.active{
+  background:rgba(139,92,246,0.12);
+  color:var(--accent2);font-weight:600;
+}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:60%;border-radius:0 3px 3px 0;
+  background:var(--accent);pointer-events:none;
+}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7;}
+.nav-item.active svg{opacity:1;}
+.nav-badge{
+  margin-left:auto;font-size:10px;padding:2px 7px;border-radius:20px;
+  font-weight:700;background:rgba(139,92,246,0.15);
+  color:var(--accent2);border:1px solid rgba(139,92,246,0.2);
+}
+.nav-badge.amber{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,158,11,0.2);}
+
+.apt-list{flex:1;overflow-y:auto;padding:4px 8px 8px;}
+.apt-item{
+  padding:9px 11px;border-radius:var(--radius-sm);cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12.5px;color:var(--text-muted);margin-bottom:1px;
+  transition:all .15s;user-select:none;
+}
+.apt-item:hover{background:rgba(255,255,255,0.04);color:var(--text-soft);}
+.apt-item.active{background:rgba(139,92,246,0.12);color:var(--accent2);font-weight:600;}
+.apt-item .apt-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.apt-badge-s{
+  font-size:9.5px;padding:2px 6px;border-radius:20px;font-weight:700;
+  flex-shrink:0;margin-left:4px;
+  background:rgba(245,158,11,0.12);color:var(--amber);
+  border:1px solid rgba(245,158,11,0.25);
+}
+
+.add-apt-btn{
+  margin:8px;padding:9px;
+  border:1.5px dashed var(--border2);background:transparent;
+  border-radius:var(--radius-sm);color:var(--text-dim);
+  font-family:'Open Sans',sans-serif;font-size:12px;cursor:pointer;
+  width:calc(100% - 16px);transition:all .18s;
+}
+.add-apt-btn:hover{border-color:var(--accent);color:var(--accent2);background:rgba(139,92,246,0.05);}
+
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.65);z-index:98;backdrop-filter:blur(2px);
+  pointer-events:none;
+}
+.sidebar-overlay.show{display:block;pointer-events:all;}
+
+/* ── MAIN ── */
+.main{padding:22px 24px;min-width:0;overflow-x:hidden;}
+
+.page-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:22px;flex-wrap:wrap;gap:12px;
+}
+.page-title-group{}
+.page-title{
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;
+  color:var(--text);letter-spacing:-.5px;
+}
+.page-subtitle{font-size:12px;color:var(--text-muted);margin-top:3px;}
+.page-header-actions{display:flex;align-items:center;gap:8px;}
+.period-pill{
+  padding:6px 12px;border-radius:var(--radius-sm);
+  border:1px solid var(--border2);background:var(--surface);
+  font-size:12px;color:var(--text-soft);cursor:pointer;
+  display:flex;align-items:center;gap:5px;transition:all .18s;
+}
+.period-pill:hover{border-color:var(--accent);color:var(--accent2);}
+.period-pill.active{background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.3);color:var(--accent2);font-weight:600;}
+
+/* ── METRIC CARDS ── */
+.metrics-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:18px;
+}
+.metric-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:18px 16px 14px;
+  border:1px solid var(--border);
+  position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+  cursor:pointer;
+}
+.metric-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.3);}
+.metric-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2.5px;
+  border-radius:var(--radius) var(--radius) 0 0;pointer-events:none;
+}
+.metric-card::after{
+  content:'';position:absolute;top:0;right:0;
+  width:80px;height:80px;border-radius:50%;
+  opacity:.07;pointer-events:none;
+}
+.metric-card.purple::before{background:linear-gradient(90deg,var(--accent),#6D28D9);}
+.metric-card.purple::after{background:var(--accent);}
+.metric-card.green::before{background:linear-gradient(90deg,var(--green),#059669);}
+.metric-card.green::after{background:var(--green);}
+.metric-card.blue::before{background:linear-gradient(90deg,var(--blue),#1D4ED8);}
+.metric-card.blue::after{background:var(--blue);}
+.metric-card.amber::before{background:linear-gradient(90deg,var(--amber),#D97706);}
+.metric-card.amber::after{background:var(--amber);}
+
+.metric-icon{
+  width:34px;height:34px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.metric-card.purple .metric-icon{background:rgba(139,92,246,0.15);}
+.metric-card.green  .metric-icon{background:var(--green-bg);}
+.metric-card.blue   .metric-icon{background:var(--blue-bg);}
+.metric-card.amber  .metric-icon{background:var(--amber-bg);}
+
+.metric-label{
+  font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--text-muted);margin-bottom:6px;
+}
+.metric-value{
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;
+  color:var(--text);line-height:1;letter-spacing:-.5px;
+}
+.metric-trend{
+  font-size:11px;margin-top:7px;display:flex;align-items:center;gap:4px;
+  font-weight:500;
+}
+.metric-trend.up{color:var(--green);}
+.metric-trend.dn{color:var(--red);}
+.metric-trend span{color:var(--text-muted);}
+.metric-click-hint{font-size:9px;color:var(--text-dim);margin-top:4px;}
+
+/* ── CONTENT GRID ── */
+.content-grid{
+  display:grid;
+  grid-template-columns:1fr 230px;
+  gap:14px;
+}
+.content-left{display:flex;flex-direction:column;gap:14px;}
+.content-right{display:flex;flex-direction:column;gap:14px;}
+
+/* ── CARD BASE ── */
+.card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:18px;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.card-title{
+  font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;
+  color:var(--text);
+}
+.card-tag{
+  background:rgba(139,92,246,0.12);
+  border:1px solid rgba(139,92,246,0.2);
+  border-radius:6px;padding:3px 9px;
+  font-size:9.5px;color:var(--accent2);font-weight:600;
+}
+.card-tag.green{background:var(--green-bg);border-color:rgba(16,185,129,0.2);color:var(--green);}
+
+/* ── CHART (Görev Oranı) ── */
+.task-ratio-chart{width:100%;display:flex;flex-direction:column;gap:14px;}
+.ratio-bar-wrap{display:flex;flex-direction:column;gap:6px;}
+.ratio-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);}
+.ratio-track{height:18px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;position:relative;}
+.ratio-fill-done{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#059669);transition:width .8s cubic-bezier(.4,0,.2,1);float:left;}
+.ratio-fill-pending{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#6D28D9);transition:width .8s cubic-bezier(.4,0,.2,1);float:left;}
+.ratio-legend{display:flex;gap:16px;flex-wrap:wrap;}
+.ratio-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);}
+.ratio-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.ratio-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+.ratio-stat{background:var(--bg);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--border);}
+.ratio-stat-val{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:800;}
+.ratio-stat-val.done-c{color:var(--green);}
+.ratio-stat-val.pend-c{color:var(--accent2);}
+.ratio-stat-lbl{font-size:10px;color:var(--text-dim);margin-top:3px;}
+.monthly-breakdown{margin-top:6px;}
+.mb-title{font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:600;}
+.mb-bars{display:flex;gap:4px;align-items:flex-end;height:60px;}
+.mb-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mb-bar{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height .6s ease;}
+.mb-bar.done-bar{background:var(--green);}
+.mb-bar.pend-bar{background:var(--accent);opacity:.6;}
+.mb-lbl{font-size:8px;color:var(--text-dim);}
+
+/* ── PROGRESS BARS ── */
+.prog-row{display:flex;flex-direction:column;gap:10px;}
+.prog-item{}
+.prog-lbl{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:var(--text-muted);margin-bottom:5px;
+}
+.prog-lbl-name{display:flex;align-items:center;gap:6px;}
+.prog-apt-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.prog-pct{color:var(--text-soft);font-weight:600;font-size:11px;}
+.prog-track{height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#6D28D9);transition:width .8s cubic-bezier(.4,0,.2,1);}
+.prog-fill.green{background:linear-gradient(90deg,var(--green),#059669);}
+.prog-fill.blue{background:linear-gradient(90deg,var(--blue),#1D4ED8);}
+.prog-fill.amber{background:linear-gradient(90deg,var(--amber),#D97706);}
+
+/* ── DONUT ── */
+.donut-wrap{display:flex;align-items:center;gap:14px;}
+.donut-legend{display:flex;flex-direction:column;gap:7px;flex:1;}
+.donut-legend-item{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-soft);}
+.donut-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.donut-legend-pct{margin-left:auto;color:var(--text);font-weight:700;font-size:11px;}
+
+/* ── MINI CALENDAR ── */
+.mini-cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.mini-cal-title{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:var(--text);}
+.mini-cal-nav{
+  width:24px;height:24px;border-radius:6px;border:1px solid var(--border2);
+  background:var(--surface2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);font-size:12px;transition:all .15s;
+}
+.mini-cal-nav:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.mini-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.mini-cal-dow{font-size:8.5px;font-weight:600;text-align:center;color:var(--text-dim);}
+.mini-cal-day{
+  font-size:10px;text-align:center;padding:4px 1px;border-radius:5px;
+  cursor:pointer;color:var(--text-muted);transition:all .12s;line-height:1.2;
+}
+.mini-cal-day:hover{background:rgba(139,92,246,0.15);color:var(--accent2);}
+.mini-cal-day.today{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 0 8px var(--accent-glow);}
+.mini-cal-day.has-event{color:var(--text);font-weight:600;}
+.mini-cal-day.has-event::after{content:'·';display:block;color:var(--accent2);font-size:14px;line-height:.4;margin-top:-2px;}
+.mini-cal-day.other-month{opacity:.35;}
+
+/* ── INLINE TASK LIST (dashboard card) ── */
+.dash-task-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;}
+.dash-task-item{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px 12px;
+  display:flex;align-items:flex-start;gap:10px;
+  cursor:pointer;transition:border-color .15s;
+}
+.dash-task-item:hover{border-color:rgba(139,92,246,0.3);}
+.dash-task-status{
+  width:18px;height:18px;border-radius:50%;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:9px;
+}
+.dash-task-status.pending{background:rgba(139,92,246,0.15);border:1.5px solid var(--accent);}
+.dash-task-status.done{background:var(--green-bg);border:1.5px solid var(--green);color:var(--green);}
+.dash-task-body{flex:1;min-width:0;}
+.dash-task-note{font-size:12px;color:var(--text-soft);white-space:normal;overflow-wrap:break-word;word-break:break-word;}
+.dash-task-meta{font-size:10px;color:var(--text-dim);margin-top:2px;}
+.dash-task-date{font-size:10px;color:var(--text-dim);flex-shrink:0;}
+.empty-dash{text-align:center;padding:28px 16px;color:var(--text-dim);font-size:12px;}
+
+/* ── MODALS ── */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:300;
+  padding:16px;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:var(--radius);
+  width:100%;max-width:440px;
+  box-shadow:0 24px 60px rgba(0,0,0,0.6);
+  animation:modalIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-wide{max-width:640px;}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px);}to{opacity:1;transform:none;}}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 20px 14px;border-bottom:1px solid var(--border);
+}
+.modal-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:var(--text);}
+.modal-close{
+  background:none;border:none;cursor:pointer;color:var(--text-dim);
+  font-size:20px;line-height:1;padding:2px 6px;border-radius:6px;transition:all .15s;
+}
+.modal-close:hover{color:var(--text);background:rgba(255,255,255,0.06);}
+.modal-body{padding:20px;}
+.modal-foot{
+  padding:14px 20px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;justify-content:flex-end;
+}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;}
+.form-input{
+  width:100%;background:var(--bg);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:10px 12px;
+  font-family:'Open Sans',sans-serif;font-size:13px;color:var(--text);
+  outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.form-input:focus{border-color:rgba(139,92,246,0.5);box-shadow:0 0 0 3px rgba(139,92,246,0.12);}
+.form-input option{background:var(--surface);}
+.status-row{display:flex;gap:8px;}
+.status-opt{
+  flex:1;padding:9px;border-radius:var(--radius-sm);border:1px solid var(--border2);
+  font-family:'Open Sans',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .18s;background:var(--bg);color:var(--text-muted);
+}
+.status-opt.pending.selected{background:rgba(139,92,246,0.15);border-color:var(--accent);color:var(--accent2);}
+.status-opt.done.selected{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+
+.btn{
+  padding:9px 18px;border-radius:var(--radius-sm);border:none;
+  font-family:'Open Sans',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .18s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#6D28D9);color:#fff;flex:1;
+  box-shadow:0 2px 12px var(--accent-glow);
+}
+.btn-primary:hover{box-shadow:0 4px 20px rgba(139,92,246,0.5);transform:translateY(-1px);}
+.btn-secondary{background:var(--surface2);color:var(--text-soft);border:1px solid var(--border2);}
+.btn-secondary:hover{background:rgba(255,255,255,0.06);}
+.btn-danger{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.2);}
+.btn-danger:hover{background:rgba(239,68,68,0.2);}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid rgba(16,185,129,0.3);}
+.btn-success:hover{background:rgba(16,185,129,0.2);}
+
+.apt-manage-list{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:4px;}
+.apt-manage-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;background:var(--bg);border-radius:var(--radius-sm);
+  font-size:13px;color:var(--text-soft);border:1px solid var(--border);
+}
+.del-apt{
+  background:none;border:none;cursor:pointer;
+  color:var(--text-dim);font-size:14px;
+  transition:color .15s;padding:2px 6px;border-radius:6px;
+}
+.del-apt:hover{color:var(--red);background:rgba(239,68,68,0.1);}
+.add-apt-row{display:flex;gap:8px;}
+
+.hidden{display:none !important;}
+.cal-page{display:block;}
+.dash-page{display:block;}
+
+/* ── FULL CALENDAR ── */
+.full-cal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;flex-wrap:wrap;gap:10px;
+}
+.cal-nav{display:flex;align-items:center;gap:6px;}
+.cal-nav-btn{
+  width:34px;height:34px;border-radius:var(--radius-sm);
+  border:1px solid var(--border2);background:var(--surface);
+  cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
+  transition:all .18s;color:var(--text-muted);
+}
+.cal-nav-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.cal-month-title{
+  font-family:'Montserrat',sans-serif;font-size:18px;font-weight:800;
+  color:var(--text);min-width:160px;text-align:center;letter-spacing:-.3px;
+}
+.today-btn{
+  padding:6px 13px;border-radius:var(--radius-sm);
+  border:1px solid var(--border2);background:var(--surface);
+  font-family:'Open Sans',sans-serif;font-size:12px;font-weight:600;
+  color:var(--text-soft);cursor:pointer;transition:all .18s;
+}
+.today-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.view-toggle{display:flex;gap:3px;background:var(--bg);padding:3px;border-radius:var(--radius-sm);border:1px solid var(--border2);}
+.vt-btn{
+  padding:5px 11px;border-radius:6px;border:none;
+  background:transparent;font-family:'Open Sans',sans-serif;
+  font-size:12px;cursor:pointer;color:var(--text-muted);transition:all .18s;
+}
+.vt-btn.active{background:var(--surface);color:var(--text);font-weight:600;}
+
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.cal-dow{font-size:10px;font-weight:700;text-align:center;color:var(--text-dim);padding:8px 4px;text-transform:uppercase;letter-spacing:.8px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-cell{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);min-height:90px;padding:8px 6px 6px;
+  cursor:pointer;transition:border-color .15s;
+  display:flex;flex-direction:column;gap:3px;
+}
+.cal-cell:hover{border-color:rgba(139,92,246,0.3);}
+.cal-cell.today{border-color:var(--accent);background:rgba(139,92,246,0.07);}
+.cal-cell.other-month{opacity:.45;}
+.cal-cell.today .day-num{background:var(--accent);color:#fff;box-shadow:0 0 10px var(--accent-glow);}
+.day-num{
+  font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;
+  width:22px;height:22px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);margin-bottom:2px;align-self:flex-start;
+}
+.cal-cell.has-tasks{border-color:rgba(139,92,246,0.35);background:rgba(139,92,246,0.05);}
+.cal-cell.has-tasks:hover{border-color:var(--accent);background:rgba(139,92,246,0.1);}
+.cal-cell.selected{border-color:var(--accent)!important;background:rgba(139,92,246,0.13)!important;box-shadow:0 0 0 2px rgba(139,92,246,0.3);}
+.day-task-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;}
+.day-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.day-dot.pending{background:var(--accent);}
+.day-dot.done{background:var(--green);}
+.day-task-count{
+  margin-top:auto;font-size:10px;font-weight:700;
+  color:var(--accent2);background:rgba(139,92,246,0.15);
+  border-radius:5px;padding:2px 6px;align-self:flex-start;
+}
+
+/* ── LIST VIEW ── */
+.list-view{display:flex;flex-direction:column;gap:6px;}
+.list-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:border-color .15s;
+}
+.list-item:hover{border-color:rgba(139,92,246,0.3);}
+.list-date{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:var(--text-muted);text-align:center;min-width:38px;line-height:1.3;}
+.list-item-center{flex:1;min-width:0;}
+.list-apt{font-size:12px;font-weight:600;color:var(--text-soft);margin-bottom:2px;}
+.list-note{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.list-status{
+  padding:4px 10px;border-radius:20px;border:none;cursor:pointer;
+  font-family:'Open Sans',sans-serif;font-size:10.5px;font-weight:600;
+  white-space:nowrap;transition:all .18s;flex-shrink:0;
+}
+.list-status.pending{background:rgba(139,92,246,0.12);color:var(--accent2);border:1px solid rgba(139,92,246,0.2);}
+.list-status.done{background:var(--green-bg);color:var(--green);border:1px solid rgba(16,185,129,0.2);}
+
+.empty-state{text-align:center;padding:48px 20px;color:var(--text-muted);}
+.empty-state .icon{font-size:36px;margin-bottom:12px;}
+.empty-state p{font-size:13px;line-height:1.6;}
+
+/* ── CAL+TASKS (sidebar calendar panel) ── */
+#calPage .cal-side-tasks{
+  margin-top:18px;
+}
+.cal-day-tasks{
+  background:var(--surface);border:1px solid rgba(139,92,246,0.25);
+  border-radius:var(--radius);padding:18px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.3);
+  animation:slideDown .2s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+.cal-day-tasks-title{
+  font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;
+  color:var(--text);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);
+}
+.cal-day-tasks-title .date-badge{
+  font-size:11px;color:var(--accent2);background:rgba(139,92,246,0.12);
+  padding:3px 10px;border-radius:20px;border:1px solid rgba(139,92,246,0.2);
+  font-family:'Open Sans',sans-serif;font-weight:600;
+}
+
+/* ── REPORTS PAGE ── */
+#reportPage{display:none;}
+.report-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.report-select{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:8px 12px;
+  font-family:'Open Sans',sans-serif;font-size:13px;color:var(--text);
+  outline:none;cursor:pointer;
+}
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px;}
+.report-section-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--text);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.report-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.report-stat{background:var(--bg);border-radius:var(--radius-sm);padding:14px;text-align:center;border:1px solid var(--border);}
+.report-stat-val{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:800;color:var(--text);}
+.report-stat-lbl{font-size:10px;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;}
+.report-task-table{width:100%;border-collapse:collapse;}
+.report-task-table th{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-dim);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);}
+.report-task-table td{font-size:12px;color:var(--text-soft);padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.report-task-table tr:last-child td{border-bottom:none;}
+.status-badge{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;}
+.status-badge.pending{background:rgba(139,92,246,0.12);color:var(--accent2);}
+.status-badge.done{background:var(--green-bg);color:var(--green);}
+.report-empty{text-align:center;padding:32px;color:var(--text-dim);font-size:13px;}
+
+/* ── APT DETAIL ── */
+.apt-detail-tasks{display:flex;flex-direction:column;gap:6px;max-height:500px;overflow-y:auto;}
+
+/* ── DRIVE LINK ── */
+.drive-link-preview{
+  display:flex;align-items:center;gap:8px;margin-top:6px;
+  background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);
+  border-radius:var(--radius-sm);padding:8px 10px;
+  text-decoration:none;
+}
+.drive-link-preview svg{flex-shrink:0;}
+.drive-link-preview span{font-size:11px;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;right:24px;z-index:999;
+  background:var(--surface3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:11px 18px;
+  font-size:13px;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .25s,transform .25s;
+  pointer-events:none;max-width:320px;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* ── RESPONSIVE ── */
+@media (max-width:1100px){
+  .content-grid{grid-template-columns:1fr;}
+  .content-right{flex-direction:row;flex-wrap:wrap;}
+  .content-right .card{flex:1;min-width:200px;}
+}
+@media (max-width:900px){
+  .metrics-grid{grid-template-columns:repeat(3,1fr);}
+  .apt-detail-grid{grid-template-columns:1fr;}
+  .report-stat-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:768px){
+  :root{--sidebar-w:280px;}
+  .layout{grid-template-columns:1fr;min-height:calc(100dvh - var(--header-h));}
+  .sidebar{
+    position:fixed;left:0;top:var(--header-h);
+    z-index:99;transform:translateX(-100%);
+    height:calc(100dvh - var(--header-h));
+    box-shadow:4px 0 32px rgba(0,0,0,0.6);
+    width:var(--sidebar-w);
+  }
+  .sidebar.open{transform:translateX(0);}
+  .menu-btn{display:flex;}
+  .header-center{display:none;}
+  .main{padding:14px 14px;}
+  .metrics-grid{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .content-grid{grid-template-columns:1fr;gap:12px;}
+  .content-right{flex-direction:column;}
+  .page-title{font-size:18px;}
+  .cal-cell{min-height:56px;padding:5px 4px 4px;}
+  .day-num{font-size:11px;width:20px;height:20px;}
+  .event-pill{font-size:8.5px;padding:2px 4px;}
+  .brand-name{font-size:12px;}
+}
+@media (max-width:600px){
+  .metrics-grid{grid-template-columns:1fr 1fr;}
+  .apt-detail-grid{grid-template-columns:1fr;}
+}
+@media (max-width:480px){
+  :root{--header-h:52px;}
+  .metrics-grid{grid-template-columns:1fr 1fr;gap:8px;}
+  .metric-card{padding:14px 12px 11px;}
+  .metric-value{font-size:18px;}
+  .metric-icon{width:28px;height:28px;margin-bottom:8px;}
+  .main{padding:12px 12px;}
+  .page-header{margin-bottom:14px;}
+  .page-title{font-size:16px;}
+  .full-cal-header{flex-direction:column;align-items:flex-start;gap:8px;}
+  .cal-month-title{font-size:15px;min-width:130px;}
+  .avatar{display:none;}
+  .content-grid{gap:10px;}
+  .card{padding:14px 13px;}
+  .list-item{padding:10px 12px;gap:8px;}
+  .list-note{font-size:11px;}
+  .list-status{font-size:9.5px;padding:3px 8px;}
+  .report-stat-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-brand">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div>
+      <div class="brand-name">Hizmet PLUS Not Paneli</div>
+      <div class="brand-sub">Yönetim Sistemi</div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="search-bar">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#94A3B8" stroke-width="1.5"/><path d="M10.5 10.5L13 13" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Apartman, görev ara...</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="cloudStatus" style="padding:0 6px;"></div>
+    <button class="new-task-btn" onclick="openAddEvent(null)">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Yeni Görev
+    </button>
+    <div class="avatar" title="Yönetici">HP</div>
+  </div>
+</header>
+
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ── LAYOUT ── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="nav-list" style="padding:12px 8px 4px;">
+      <div class="nav-item active" id="navDash" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.5" fill="#8B5CF6"/><rect x="11" y="3" width="6" height="6" rx="1.5" fill="#8B5CF6" opacity=".5"/><rect x="3" y="11" width="6" height="6" rx="1.5" fill="#8B5CF6" opacity=".5"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="#8B5CF6" opacity=".3"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" id="navCal" onclick="showPage('calendar')">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="13" rx="2" stroke="#94A3B8" stroke-width="1.4"/><path d="M7 3v2M13 3v2M3 8h14" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Takvim
+        <span class="nav-badge amber" id="pendingBadge">0</span>
+      </div>
+      <div class="nav-item" id="navReport" onclick="showPage('report')">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h10M3 15h6" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Raporlar
+      </div>
+    </div>
+
+    <div class="sidebar-label">
+      Apartmanlar
+      <button style="background:none;border:none;cursor:pointer;color:var(--accent2);font-size:18px;line-height:1;padding:0;" onclick="openAptModal()" title="Yönet">⊕</button>
+    </div>
+
+    <div class="apt-list" id="aptList"></div>
+
+    <button class="add-apt-btn" onclick="openAptModal()">+ Apartman Ekle</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div class="dash-page" id="dashPage">
+      <div class="page-header">
+        <div class="page-title-group">
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">Genel bakış — <span id="dashDate"></span></div>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="metrics-grid" style="margin-top:14px;">
+        <div class="metric-card green" onclick="openTaskModal('all')">
+          <div class="metric-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="11" rx="2" stroke="#10B981" stroke-width="1.6"/><path d="M7 5V4a1 1 0 012 0v1M11 5V4a1 1 0 012 0v1" stroke="#10B981" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <div class="metric-label">Aktif Apartman</div>
+          <div class="metric-value" id="metricApt">0</div>
+          <div class="metric-trend up">▲ toplam yönetilen</div>
+        </div>
+        <div class="metric-card blue" onclick="openTaskModal('pending')">
+          <div class="metric-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#3B82F6" stroke-width="1.6"/><path d="M10 7v3l2 2" stroke="#3B82F6" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="metric-label">Bekleyen Görev</div>
+          <div class="metric-value" id="metricPending">0</div>
+          <div class="metric-click-hint">Tıkla → görevleri gör</div>
+        </div>
+        <div class="metric-card amber" onclick="openTaskModal('done')">
+          <div class="metric-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3l2 4 4.5.65-3.25 3.17.77 4.49L10 13.25l-4.02 2.06.77-4.49L3.5 7.65 8 7z" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="metric-label">Tamamlanan</div>
+          <div class="metric-value" id="metricDone">0</div>
+          <div class="metric-click-hint">Tıkla → görevleri gör</div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <div class="content-left">
+          <!-- Task Ratio Chart -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Görev Oranı Analizi</div>
+              <div class="card-tag green" id="successRateTag">—</div>
+            </div>
+            <div class="task-ratio-chart">
+              <div class="ratio-stats">
+                <div class="ratio-stat">
+                  <div class="ratio-stat-val done-c" id="ratioStatDone">0</div>
+                  <div class="ratio-stat-lbl">✅ Tamamlanan</div>
+                </div>
+                <div class="ratio-stat">
+                  <div class="ratio-stat-val pend-c" id="ratioStatPending">0</div>
+                  <div class="ratio-stat-lbl">⏳ Bekleyen</div>
+                </div>
+              </div>
+              <div class="ratio-bar-wrap">
+                <div class="ratio-label">
+                  <span>Tamamlanan <span id="ratioLblDone">0%</span></span>
+                  <span>Bekleyen <span id="ratioLblPending">0%</span></span>
+                </div>
+                <div class="ratio-track" id="ratioTrack">
+                  <div class="ratio-fill-done" id="ratioFillDone" style="width:0%;"></div>
+                  <div class="ratio-fill-pending" id="ratioFillPending" style="width:0%;"></div>
+                </div>
+              </div>
+              <div class="ratio-legend">
+                <div class="ratio-legend-item"><div class="ratio-dot" style="background:var(--green);"></div>Tamamlanan</div>
+                <div class="ratio-legend-item"><div class="ratio-dot" style="background:var(--accent);"></div>Bekleyen</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Card -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Apartman Performansı</div>
+              <div class="card-tag">Bu Ay</div>
+            </div>
+            <div class="prog-row" id="dashProgRow"></div>
+          </div>
+        </div>
+
+        <div class="content-right">
+          <!-- Donut Card -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Görev Dağılımı</div>
+            </div>
+            <div class="donut-wrap">
+              <svg width="76" height="76" viewBox="0 0 76 76" style="flex-shrink:0;">
+                <circle cx="38" cy="38" r="27" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+                <circle id="donutPurple" cx="38" cy="38" r="27" fill="none" stroke="#8B5CF6" stroke-width="10" stroke-dasharray="0 170" stroke-dashoffset="-4" stroke-linecap="round"/>
+                <circle id="donutGreen"  cx="38" cy="38" r="27" fill="none" stroke="#10B981" stroke-width="10" stroke-dasharray="0 170" stroke-dashoffset="0" stroke-linecap="round"/>
+                <text id="donutTotal" x="38" y="35" fill="#F8FAFC" font-size="12" font-family="Montserrat" text-anchor="middle" font-weight="700">0</text>
+                <text x="38" y="46" fill="#94A3B8" font-size="7.5" font-family="Open Sans" text-anchor="middle">görev</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#8B5CF6;"></div>Bekliyor<span class="donut-legend-pct" id="dpPending">0%</span></div>
+                <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#10B981;"></div>Tamamlandı<span class="donut-legend-pct" id="dpDone">0%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Calendar -->
+          <div class="card">
+            <div class="mini-cal-header">
+              <div class="mini-cal-title" id="miniCalTitle"></div>
+              <div style="display:flex;gap:4px;">
+                <button class="mini-cal-nav" onclick="changeMiniMonth(-1)">‹</button>
+                <button class="mini-cal-nav" onclick="changeMiniMonth(1)">›</button>
+              </div>
+            </div>
+            <div class="mini-cal-grid" id="miniCal"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CALENDAR PAGE ── -->
+    <div class="cal-page" id="calPage" style="display:none;">
+      <div class="full-cal-header">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <div class="cal-month-title" id="calMonthTitle"></div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+          <button class="today-btn" onclick="goToday()">Bugün</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="view-toggle">
+            <button class="vt-btn active" id="vtCal" onclick="setView('calendar')">Takvim</button>
+            <button class="vt-btn" id="vtList" onclick="setView('list')">Liste</button>
+          </div>
+          <button class="new-task-btn" onclick="openAddEvent(null)">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+            Görev Ekle
+          </button>
+        </div>
+      </div>
+
+      <div id="calGridWrap">
+        <div class="cal-dow-row">
+          <div class="cal-dow">Pzt</div><div class="cal-dow">Sal</div><div class="cal-dow">Çar</div>
+          <div class="cal-dow">Per</div><div class="cal-dow">Cum</div><div class="cal-dow">Cmt</div><div class="cal-dow">Paz</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="list-view" id="listView" style="display:none;"></div>
+
+      <!-- Selected day tasks -->
+      <div id="calDayTasksWrap" style="display:none;margin-top:18px;">
+        <div class="cal-day-tasks">
+          <div class="cal-day-tasks-title">
+            📋 Seçili Günün Görevleri
+            <span class="date-badge" id="calDayBadge"></span>
+            <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+              <button onclick="openAddEvent(document.getElementById('calDayBadgeDate').value)" style="padding:5px 10px;border-radius:6px;border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.1);color:var(--accent2);font-size:11px;font-weight:600;cursor:pointer;">+ Görev</button>
+              <button onclick="document.getElementById('calDayTasksWrap').style.display='none'" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px;line-height:1;padding:0 2px;">×</button>
+            </div>
+          </div>
+          <input type="hidden" id="calDayBadgeDate" value="">
+          <div id="calDayTasksList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORT PAGE ── -->
+    <div id="reportPage" style="display:none;">
+      <div class="page-header">
+        <div class="page-title-group">
+          <div class="page-title">Raporlar</div>
+          <div class="page-subtitle">Aylık görev ve not özeti</div>
+        </div>
+      </div>
+      <div class="report-controls">
+        <select class="report-select" id="reportMonthSel" onchange="renderReport()"></select>
+        <select class="report-select" id="reportAptSel" onchange="renderReport()">
+          <option value="">Tüm Apartmanlar</option>
+        </select>
+        <button class="btn btn-success" onclick="downloadReport()" style="padding:8px 16px;font-size:12px;">
+          📥 PDF İndir
+        </button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+
+    <!-- ── APT DETAIL PAGE ── -->
+    <div id="aptDetailPage" style="display:none;">
+      <div class="page-header">
+        <div class="page-title-group">
+          <div class="page-title" id="aptDetailTitle">Apartman Detayı</div>
+          <div class="page-subtitle">Görevler</div>
+        </div>
+        <button class="period-pill" onclick="showPage('dashboard')">← Geri</button>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Görevler</div>
+          <div class="card-tag" id="aptDetailTaskCount">0</div>
+        </div>
+        <div class="apt-detail-tasks" id="aptDetailTaskList"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- Event Modal -->
+<div class="overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="eventModalTitle">Görev Ekle</div>
+      <button class="modal-close" onclick="closeModal('eventModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Apartman</label>
+        <select class="form-input" id="evApt"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tarih</label>
+        <input class="form-input" type="date" id="evDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Görev Açıklaması</label>
+        <input class="form-input" type="text" id="evNote" placeholder="Görev detayı girin..." maxlength="200">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Drive Bağlantısı (isteğe bağlı)</label>
+        <input class="form-input" type="url" id="evDriveLink" placeholder="https://drive.google.com/...">
+        <div id="driveLinkPreview" style="display:none;margin-top:6px;"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Durum</label>
+        <div class="status-row">
+          <button class="status-opt pending selected" id="stPending" onclick="selectStatus('pending')">⏳ Bekliyor</button>
+          <button class="status-opt done" id="stDone" onclick="selectStatus('done')">✅ Tamamlandı</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="deleteEvBtn" onclick="deleteEvent()" style="visibility:hidden;display:block;">Sil</button>
+      <button class="btn btn-secondary" onclick="closeModal('eventModal')">İptal</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Apt Modal -->
+<div class="overlay" id="aptModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Apartman Yönetimi</div>
+      <button class="modal-close" onclick="closeModal('aptModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="apt-manage-list" id="aptManageList"></div>
+      <div class="add-apt-row">
+        <input class="form-input" type="text" id="newAptName" placeholder="Yeni apartman adı..." maxlength="60" onkeydown="if(event.key==='Enter')addApt()">
+        <button class="btn btn-primary" style="flex-shrink:0;padding:9px 16px;" onclick="addApt()">Ekle</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('aptModal')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task List Modal (Pending / Done) -->
+<div class="overlay" id="taskListModal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title" id="taskListModalTitle">Görevler</div>
+      <button class="modal-close" onclick="closeModal('taskListModal')">×</button>
+    </div>
+    <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+      <div id="taskListModalContent"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('taskListModal')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── JSONBIN BULUT DEPOLAMA ───────────────────────────────
+const JSONBIN_API_KEY = '$2a$10$6e18HQBWW3vmPjlN3pHpg.Ke.EZM9vno2fi7gh3wZa1hWp55nOB9S';
+const JSONBIN_BIN_ID  = '69ea0206aaba8821972c6bce';
+const JSONBIN_URL     = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+const LOCAL_KEY       = 'hizmetplus_v4_cache';
+
+// ── STATE ────────────────────────────────────────────────
+const DEFAULTS = {
+  apartments: ['Batı Kent Apt.','Yıldız Sitesi','Güneş Apt.','Çınar Apt.','Lale Residance'],
+  events: [],
+  selectedApt: null,
+  view: 'calendar',
+  currentMonth: new Date().getMonth(),
+  currentYear: new Date().getFullYear(),
+  miniMonth: new Date().getMonth(),
+  miniYear: new Date().getFullYear(),
+};
+let state = {...DEFAULTS};
+let editingEventId = null;
+let editingStatus = 'pending';
+let currentPage = 'dashboard';
+let _saveTimer = null;
+
+// Buluttan yükle, hata olursa local cache'ten düş
+async function load() {
+  showCloudStatus('loading');
+  try {
+    const res = await fetch(JSONBIN_URL + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_API_KEY }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const d = json.record;
+    if (d && typeof d === 'object') {
+      state = { ...DEFAULTS, ...d };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); // cache
+      showCloudStatus('ok');
+    }
+  } catch(e) {
+    console.warn('JSONBin yüklenemedi, local cache kullanılıyor:', e);
+    try {
+      const cached = JSON.parse(localStorage.getItem(LOCAL_KEY));
+      if (cached) state = { ...DEFAULTS, ...cached };
+    } catch(_) {}
+    showCloudStatus('error');
+  }
+}
+
+// Debounced bulut kayıt — art arda değişiklikleri tek seferde yazar
+function save() {
+  // Anlık local cache
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(_) {}
+  // 800ms debounce ile bulut yazma
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(async () => {
+    showCloudStatus('saving');
+    try {
+      const res = await fetch(JSONBIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': JSONBIN_API_KEY
+        },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      showCloudStatus('ok');
+    } catch(e) {
+      console.warn('JSONBin kayıt hatası:', e);
+      showCloudStatus('error');
+    }
+  }, 800);
+}
+
+// Header'daki bulut durum göstergesi
+function showCloudStatus(status) {
+  const el = document.getElementById('cloudStatus');
+  if (!el) return;
+  const map = {
+    loading: { icon: '☁️', text: 'Yükleniyor…',  color: '#94A3B8' },
+    saving:  { icon: '⬆️', text: 'Kaydediliyor…', color: '#F59E0B' },
+    ok:      { icon: '✅', text: 'Bulut senkron',  color: '#10B981' },
+    error:   { icon: '⚠️', text: 'Çevrimdışı',    color: '#EF4444' },
+  };
+  const m = map[status] || map.ok;
+  el.innerHTML = `<span style="font-size:11px;color:${m.color};display:flex;align-items:center;gap:4px;">${m.icon} ${m.text}</span>`;
+}
+
+// ── NAVIGATION ──────────────────────────────────────────
+function showPage(page) {
+  currentPage = page;
+  document.getElementById('dashPage').style.display      = 'none';
+  document.getElementById('calPage').style.display       = 'none';
+  document.getElementById('reportPage').style.display    = 'none';
+  document.getElementById('aptDetailPage').style.display = 'none';
+
+  document.getElementById('navDash').classList.remove('active');
+  document.getElementById('navCal').classList.remove('active');
+  document.getElementById('navReport').classList.remove('active');
+
+  if(page === 'dashboard') {
+    document.getElementById('dashPage').style.display = 'block';
+    document.getElementById('navDash').classList.add('active');
+    renderDashboard();
+  } else if(page === 'calendar') {
+    document.getElementById('calPage').style.display = 'block';
+    document.getElementById('navCal').classList.add('active');
+    if(state.view==='calendar') renderCalendar(); else renderList();
+  } else if(page === 'report') {
+    document.getElementById('reportPage').style.display = 'block';
+    document.getElementById('navReport').classList.add('active');
+    initReport();
+  } else if(page === 'aptDetail') {
+    document.getElementById('aptDetailPage').style.display = 'block';
+  }
+  closeSidebar();
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show', sb.classList.contains('open'));
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ── SIDEBAR APT LIST ────────────────────────────────────
+function renderSidebarApts() {
+  const list = document.getElementById('aptList');
+  if(!state.apartments.length) {
+    list.innerHTML = `<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:20px;">Apartman yok</div>`;
+    return;
+  }
+  list.innerHTML = state.apartments.map(a => {
+    const cnt = state.events.filter(e => e.apt===a && e.status==='pending').length;
+    return `<div class="apt-item ${state.selectedApt===a?'active':''}" onclick="selectApt('${CSS.escape ? a.replace(/'/g,"\\'") : a.replace(/'/g,"\\'")}')">
+      <span class="apt-name">${a}</span>
+      ${cnt>0?`<span class="apt-badge-s">${cnt}</span>`:''}
+    </div>`;
+  }).join('');
+  const totalPending = state.events.filter(e=>e.status==='pending').length;
+  document.getElementById('pendingBadge').textContent = totalPending;
+}
+
+function selectApt(name) {
+  if(currentPage === 'aptDetail' || currentPage === 'dashboard') {
+    // open apt detail
+    openAptDetail(name);
+  } else {
+    state.selectedApt = state.selectedApt === name ? null : name;
+    save();
+    renderSidebarApts();
+    if(currentPage==='calendar') { if(state.view==='calendar') renderCalendar(); else renderList(); }
+    else renderDashboard();
+    closeSidebar();
+  }
+}
+
+// ── APT DETAIL ──────────────────────────────────────────
+function openAptDetail(aptName) {
+  currentPage = 'aptDetail';
+  document.getElementById('dashPage').style.display      = 'none';
+  document.getElementById('calPage').style.display       = 'none';
+  document.getElementById('reportPage').style.display    = 'none';
+  document.getElementById('aptDetailPage').style.display = 'block';
+
+  document.getElementById('navDash').classList.remove('active');
+  document.getElementById('navCal').classList.remove('active');
+  document.getElementById('navReport').classList.remove('active');
+
+  document.getElementById('aptDetailTitle').textContent = aptName;
+
+  // Tasks
+  const tasks = state.events.filter(e => e.apt === aptName);
+  document.getElementById('aptDetailTaskCount').textContent = tasks.length;
+  const taskList = document.getElementById('aptDetailTaskList');
+  if(!tasks.length) {
+    taskList.innerHTML = '<div class="empty-dash">Bu apartman için görev yok.</div>';
+  } else {
+    const ms = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+    taskList.innerHTML = tasks.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(ev => {
+      const d = new Date(ev.date);
+      return `<div class="dash-task-item" onclick="openEditEvent('${ev.id}')">
+        <div class="dash-task-status ${ev.status}">${ev.status==='done'?'✓':''}</div>
+        <div class="dash-task-body">
+          <div class="dash-task-note">${ev.note}</div>
+          <div class="dash-task-meta">${d.getDate()} ${ms[d.getMonth()]} ${d.getFullYear()}${ev.driveLink?` · <a href="${ev.driveLink}" target="_blank" style="color:var(--blue);text-decoration:none;">📁 Drive</a>`:''}</div>
+        </div>
+        <div class="dash-task-date"><span class="status-badge ${ev.status}">${ev.status==='done'?'✅':'⏳'}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  closeSidebar();
+}
+
+// ── PERIOD FILTER ───────────────────────────────────────
+let activePeriod = 'month';
+function setPeriod(p) {
+  activePeriod = p;
+  document.querySelectorAll('.period-pill').forEach(el => el.classList.remove('active'));
+  document.getElementById('periodThisMonth').classList.add('active');
+  renderDashboard();
+}
+
+function getFilteredByPeriod(events) {
+  const now = new Date();
+  return events.filter(e => {
+    const d = new Date(e.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+}
+
+// ── DASHBOARD ───────────────────────────────────────────
+function renderDashboard() {
+  const now = new Date();
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  document.getElementById('dashDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  const allEvents = getFilteredByPeriod(state.events);
+  const pending = allEvents.filter(e=>e.status==='pending').length;
+  const done    = allEvents.filter(e=>e.status==='done').length;
+  const total   = allEvents.length;
+
+  document.getElementById('metricApt').textContent     = state.apartments.length;
+  document.getElementById('metricPending').textContent = pending;
+  document.getElementById('metricDone').textContent    = done;
+
+  // Ratio chart
+  const donePct    = total>0 ? Math.round(done/total*100)    : 0;
+  const pendPct    = total>0 ? Math.round(pending/total*100) : 0;
+  document.getElementById('ratioStatDone').textContent    = done;
+  document.getElementById('ratioStatPending').textContent = pending;
+  document.getElementById('ratioLblDone').textContent     = donePct+'%';
+  document.getElementById('ratioLblPending').textContent  = pendPct+'%';
+  document.getElementById('ratioFillDone').style.width    = donePct+'%';
+  document.getElementById('ratioFillPending').style.width = pendPct+'%';
+  document.getElementById('successRateTag').textContent   = total>0 ? donePct+'% Başarı' : '—';
+
+  // Donut
+  const circ = 2 * Math.PI * 27;
+  if(total > 0) {
+    const pP = pending/total, pD = done/total;
+    document.getElementById('donutPurple').setAttribute('stroke-dasharray',`${pP*circ} ${circ}`);
+    const offD = -(pP*circ) - 4;
+    document.getElementById('donutGreen').setAttribute('stroke-dasharray',`${pD*circ} ${circ}`);
+    document.getElementById('donutGreen').setAttribute('stroke-dashoffset', offD);
+    document.getElementById('dpPending').textContent = Math.round(pP*100)+'%';
+    document.getElementById('dpDone').textContent    = Math.round(pD*100)+'%';
+    document.getElementById('donutTotal').textContent = total;
+  } else {
+    ['donutPurple','donutGreen'].forEach(id=>document.getElementById(id).setAttribute('stroke-dasharray','0 170'));
+    document.getElementById('donutTotal').textContent = '0';
+    document.getElementById('dpPending').textContent = '—';
+    document.getElementById('dpDone').textContent = '—';
+  }
+
+  // Progress bars
+  const progRow = document.getElementById('dashProgRow');
+  const colors = ['','green','blue','amber'];
+  const apts = state.apartments.slice(0,6);
+  if(!apts.length) { progRow.innerHTML = '<div style="color:var(--text-dim);font-size:12px;text-align:center;padding:10px;">Apartman bulunamadı</div>'; }
+  else {
+    const dotColors = ['#8B5CF6','#10B981','#3B82F6','#F59E0B','#EC4899','#06B6D4'];
+    progRow.innerHTML = apts.map((a,i) => {
+      const aTot  = state.events.filter(e=>e.apt===a).length;
+      const aDone = state.events.filter(e=>e.apt===a&&e.status==='done').length;
+      const pct   = aTot > 0 ? Math.round(aDone/aTot*100) : 0;
+      return `<div class="prog-item">
+        <div class="prog-lbl">
+          <div class="prog-lbl-name">
+            <div class="prog-apt-dot" style="background:${dotColors[i%dotColors.length]};"></div>
+            ${a}
+          </div>
+          <span class="prog-pct">${pct}%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill ${colors[i%4]}" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  renderMiniCal();
+  renderSidebarApts();
+}
+
+// ── TASK LIST MODAL ─────────────────────────────────────
+function openTaskModal(filter) {
+  let events = [...state.events];
+  let title = 'Tüm Görevler';
+  if(filter === 'pending') { events = events.filter(e=>e.status==='pending'); title='⏳ Bekleyen Görevler'; }
+  if(filter === 'done')    { events = events.filter(e=>e.status==='done');    title='✅ Tamamlanan Görevler'; }
+
+  document.getElementById('taskListModalTitle').textContent = title;
+  const ms = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  const content = document.getElementById('taskListModalContent');
+  if(!events.length) {
+    content.innerHTML = '<div class="empty-dash">Görev bulunamadı.</div>';
+  } else {
+    content.innerHTML = events.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(ev => {
+      const d = new Date(ev.date);
+      return `<div class="dash-task-item" onclick="closeModal('taskListModal');openEditEvent('${ev.id}')">
+        <div class="dash-task-status ${ev.status}">${ev.status==='done'?'✓':''}</div>
+        <div class="dash-task-body">
+          <div class="dash-task-note">${ev.note}</div>
+          <div class="dash-task-meta">${ev.apt} · ${d.getDate()} ${ms[d.getMonth()]} ${d.getFullYear()}${ev.driveLink?` · <a href="${ev.driveLink}" target="_blank" style="color:var(--blue);text-decoration:none;" onclick="event.stopPropagation()">📁 Drive</a>`:''}</div>
+        </div>
+        <span class="status-badge ${ev.status}">${ev.status==='done'?'✅':'⏳'}</span>
+      </div>`;
+    }).join('');
+  }
+  openModal('taskListModal');
+}
+
+// ── MINI CALENDAR ────────────────────────────────────────
+function renderMiniCal() {
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  document.getElementById('miniCalTitle').textContent = `${months[state.miniMonth]} ${state.miniYear}`;
+  const grid = document.getElementById('miniCal');
+  const dows = ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+  const today = new Date();
+  const tdY=today.getFullYear(), tdM=today.getMonth(), tdD=today.getDate();
+
+  let html = dows.map(d=>`<div class="mini-cal-dow">${d}</div>`).join('');
+  const first = new Date(state.miniYear, state.miniMonth, 1);
+  let dow = first.getDay(); dow = dow===0?6:dow-1;
+  const daysInMonth = new Date(state.miniYear, state.miniMonth+1, 0).getDate();
+  const daysInPrev  = new Date(state.miniYear, state.miniMonth, 0).getDate();
+
+  for(let i=0;i<dow;i++) html+=`<div class="mini-cal-day other-month">${daysInPrev-dow+1+i}</div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday = d===tdD && state.miniMonth===tdM && state.miniYear===tdY;
+    const dateStr = `${state.miniYear}-${String(state.miniMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasEv = state.events.some(e=>e.date===dateStr);
+    html+=`<div class="mini-cal-day ${isToday?'today':''} ${hasEv&&!isToday?'has-event':''}" onclick="jumpToCal('${dateStr}')">${d}</div>`;
+  }
+  const total = dow + daysInMonth;
+  const rem = total%7===0?0:7-(total%7);
+  for(let i=1;i<=rem;i++) html+=`<div class="mini-cal-day other-month">${i}</div>`;
+  grid.innerHTML = html;
+}
+
+function changeMiniMonth(dir) {
+  state.miniMonth += dir;
+  if(state.miniMonth>11){state.miniMonth=0;state.miniYear++;}
+  if(state.miniMonth<0){state.miniMonth=11;state.miniYear--;}
+  renderMiniCal();
+}
+function jumpToCal(dateStr) {
+  const d = new Date(dateStr);
+  state.currentMonth = d.getMonth();
+  state.currentYear  = d.getFullYear();
+  state.miniMonth    = d.getMonth();
+  state.miniYear     = d.getFullYear();
+  showPage('calendar');
+  setTimeout(()=>showDayTasks(dateStr),200);
+}
+
+// ── CALENDAR ─────────────────────────────────────────────
+function renderCalendar() {
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  document.getElementById('calMonthTitle').textContent = `${months[state.currentMonth]} ${state.currentYear}`;
+  const grid  = document.getElementById('calGrid');
+  const today = new Date();
+
+  const first = new Date(state.currentYear, state.currentMonth, 1);
+  let dow = first.getDay(); dow = dow===0?6:dow-1;
+  const daysInMonth = new Date(state.currentYear, state.currentMonth+1, 0).getDate();
+  const daysInPrev  = new Date(state.currentYear, state.currentMonth, 0).getDate();
+
+  const cells = [];
+  for(let i=0;i<dow;i++){
+    const d=daysInPrev-dow+1+i;
+    cells.push({day:d,month:state.currentMonth-1,year:state.currentYear,other:true});
+  }
+  for(let d=1;d<=daysInMonth;d++) cells.push({day:d,month:state.currentMonth,year:state.currentYear,other:false});
+  const rem=cells.length%7===0?0:7-cells.length%7;
+  for(let i=1;i<=rem;i++) cells.push({day:i,month:state.currentMonth+1,year:state.currentYear,other:true});
+
+  grid.innerHTML = '';
+  cells.forEach(c => {
+    const m = ((c.month%12)+12)%12;
+    const y = c.month<0?c.year-1:c.month>11?c.year+1:c.year;
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(c.day).padStart(2,'0')}`;
+    const isToday = c.day===today.getDate()&&m===today.getMonth()&&y===today.getFullYear()&&!c.other;
+
+    const cell = document.createElement('div');
+    cell.className = `cal-cell${c.other?' other-month':''}${isToday?' today':''}`;
+    cell.dataset.date = dateStr;
+
+    const num = document.createElement('div');
+    num.className = 'day-num';
+    num.textContent = c.day;
+    cell.appendChild(num);
+
+    const evs = getFilteredEvents().filter(e=>e.date===dateStr);
+    if(evs.length) {
+      cell.classList.add('has-tasks');
+      // Dots (max 5)
+      const dotWrap = document.createElement('div');
+      dotWrap.className = 'day-task-dots';
+      evs.slice(0,5).forEach(ev => {
+        const dot = document.createElement('div');
+        dot.className = `day-dot ${ev.status}`;
+        dotWrap.appendChild(dot);
+      });
+      cell.appendChild(dotWrap);
+      // Count badge
+      const cnt = document.createElement('div');
+      cnt.className = 'day-task-count';
+      cnt.textContent = evs.length + ' görev';
+      cell.appendChild(cnt);
+    }
+    cell.onclick = () => { showDayTasks(dateStr); };
+    grid.appendChild(cell);
+  });
+}
+
+function showDayTasks(dateStr) {
+  document.getElementById('calDayBadgeDate').value = dateStr;
+
+  // Highlight selected cell
+  document.querySelectorAll('.cal-cell.selected').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.cal-cell').forEach(c=>{
+    if(c.dataset.date===dateStr) c.classList.add('selected');
+  });
+
+  const evs = getFilteredEvents().filter(e=>e.date===dateStr);
+  const wrap = document.getElementById('calDayTasksWrap');
+  const badge = document.getElementById('calDayBadge');
+  const list  = document.getElementById('calDayTasksList');
+
+  const d = new Date(dateStr+'T00:00:00');
+  const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const ms = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  badge.textContent = `${days[d.getDay()]}, ${d.getDate()} ${ms[d.getMonth()]} ${d.getFullYear()}`;
+
+  if(!evs.length) {
+    list.innerHTML = `<div class="empty-dash" style="padding:20px 16px;">
+      <div style="font-size:28px;margin-bottom:8px;">📋</div>
+      <div>Bu gün için görev yok.</div>
+      <button onclick="openAddEvent('${dateStr}')" style="margin-top:12px;padding:7px 16px;border-radius:8px;border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.1);color:var(--accent2);font-size:12px;font-weight:600;cursor:pointer;">+ Görev Ekle</button>
+    </div>`;
+  } else {
+    list.innerHTML = evs.map(ev => `<div class="dash-task-item" onclick="openEditEvent('${ev.id}')">
+      <div class="dash-task-status ${ev.status}">${ev.status==='done'?'✓':''}</div>
+      <div class="dash-task-body">
+        <div class="dash-task-note">${ev.note}</div>
+        <div class="dash-task-meta">${ev.apt}${ev.driveLink?` · <a href="${ev.driveLink}" target="_blank" style="color:var(--blue);text-decoration:none;" onclick="event.stopPropagation()">📁 Drive</a>`:''}</div>
+      </div>
+      <button class="list-status ${ev.status}" onclick="event.stopPropagation();toggleStatus('${ev.id}')">${ev.status==='pending'?'⏳':'✅'}</button>
+    </div>`).join('');
+  }
+  wrap.style.display = 'block';
+  wrap.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function renderList() {
+  const lv  = document.getElementById('listView');
+  const evs = getFilteredEvents().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(!evs.length){
+    lv.innerHTML=`<div class="empty-state"><div class="icon">📋</div><p>Henüz görev yok.</p></div>`;
+    return;
+  }
+  const ms=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  lv.innerHTML=evs.map(ev=>{
+    const d=new Date(ev.date);
+    return `<div class="list-item" onclick="openEditEvent('${ev.id}')">
+      <div class="list-date">${d.getDate()}<br>${ms[d.getMonth()]}</div>
+      <div class="list-item-center">
+        <div class="list-apt">${ev.apt}</div>
+        <div class="list-note">${ev.note}${ev.driveLink?` <a href="${ev.driveLink}" target="_blank" style="color:var(--blue);text-decoration:none;" onclick="event.stopPropagation()">📁</a>`:''}</div>
+      </div>
+      <button class="list-status ${ev.status}" onclick="event.stopPropagation();toggleStatus('${ev.id}')">${ev.status==='pending'?'⏳ Bekliyor':'✅ Tamamlandı'}</button>
+    </div>`;
+  }).join('');
+}
+
+function getFilteredEvents() {
+  if(!state.selectedApt) return state.events;
+  return state.events.filter(e=>e.apt===state.selectedApt);
+}
+
+function renderAll() {
+  renderSidebarApts();
+  if(currentPage==='calendar') {
+    if(state.view==='calendar') renderCalendar(); else renderList();
+    const wrap = document.getElementById('calDayTasksWrap');
+    if(wrap.style.display !== 'none') {
+      const dateStr = document.getElementById('calDayBadgeDate').value;
+      if(dateStr) showDayTasks(dateStr);
+    }
+  } else if(currentPage==='dashboard') {
+    renderDashboard();
+  }
+}
+
+// ── VIEW TOGGLE ──────────────────────────────────────────
+function setView(v) {
+  state.view = v;
+  document.getElementById('vtCal').classList.toggle('active',v==='calendar');
+  document.getElementById('vtList').classList.toggle('active',v==='list');
+  document.getElementById('calGridWrap').style.display = v==='calendar'?'block':'none';
+  document.getElementById('listView').style.display    = v==='list'?'flex':'none';
+  if(v==='list') renderList(); else renderCalendar();
+}
+
+// ── MONTH NAV ────────────────────────────────────────────
+function changeMonth(dir) {
+  state.currentMonth+=dir;
+  if(state.currentMonth>11){state.currentMonth=0;state.currentYear++;}
+  if(state.currentMonth<0){state.currentMonth=11;state.currentYear--;}
+  renderCalendar();
+}
+function goToday() {
+  const now = new Date();
+  state.currentMonth = now.getMonth();
+  state.currentYear  = now.getFullYear();
+  setView('calendar');
+}
+
+// ── EVENT MODAL ──────────────────────────────────────────
+function openAddEvent(dateStr) {
+  editingEventId = null; editingStatus = 'pending';
+  document.getElementById('eventModalTitle').textContent = 'Görev Ekle';
+  document.getElementById('deleteEvBtn').style.visibility = 'hidden';
+  document.getElementById('evDate').value = dateStr || new Date().toISOString().split('T')[0];
+  document.getElementById('evNote').value = '';
+  document.getElementById('evDriveLink').value = '';
+  document.getElementById('driveLinkPreview').style.display = 'none';
+  populateAptSelect(state.selectedApt || state.apartments[0]);
+  selectStatus('pending');
+  openModal('eventModal');
+}
+function openEditEvent(id) {
+  const ev = state.events.find(e=>e.id===id); if(!ev) return;
+  editingEventId = id; editingStatus = ev.status;
+  document.getElementById('eventModalTitle').textContent = 'Görevi Düzenle';
+  document.getElementById('deleteEvBtn').style.visibility = 'visible';
+  document.getElementById('evDate').value = ev.date;
+  document.getElementById('evNote').value = ev.note;
+  document.getElementById('evDriveLink').value = ev.driveLink || '';
+  if(ev.driveLink) {
+    showDriveLinkPreview(ev.driveLink);
+  } else {
+    document.getElementById('driveLinkPreview').style.display = 'none';
+  }
+  populateAptSelect(ev.apt);
+  selectStatus(ev.status);
+  openModal('eventModal');
+}
+function populateAptSelect(selected) {
+  const sel = document.getElementById('evApt');
+  if(!state.apartments.length){sel.innerHTML='<option value="">Önce apartman ekleyin</option>';return;}
+  sel.innerHTML = state.apartments.map(a=>`<option value="${a}" ${a===selected?'selected':''}>${a}</option>`).join('');
+}
+function selectStatus(s) {
+  editingStatus = s;
+  document.getElementById('stPending').classList.toggle('selected',s==='pending');
+  document.getElementById('stDone').classList.toggle('selected',s==='done');
+}
+function saveEvent() {
+  const apt  = document.getElementById('evApt').value;
+  const date = document.getElementById('evDate').value;
+  const note = document.getElementById('evNote').value.trim();
+  const driveLink = document.getElementById('evDriveLink').value.trim();
+  if(!date||!note){showToast('⚠️ Tarih ve görev alanı zorunlu!');return;}
+  if(!apt){showToast('⚠️ Önce apartman ekleyin!');return;}
+  if(editingEventId){
+    const ev = state.events.find(e=>e.id===editingEventId);
+    if(ev){ev.apt=apt;ev.date=date;ev.note=note;ev.status=editingStatus;ev.driveLink=driveLink||null;}
+  } else {
+    state.events.push({id:Date.now().toString(),apt,date,note,status:editingStatus,driveLink:driveLink||null});
+  }
+  save(); closeModal('eventModal'); renderAll();
+  showToast(editingEventId?'✅ Görev güncellendi!':'✅ Görev eklendi!');
+}
+function deleteEvent() {
+  if(!editingEventId)return;
+  if(!confirm('Bu görevi silmek istiyor musunuz?'))return;
+  state.events = state.events.filter(e=>e.id!==editingEventId);
+  save(); closeModal('eventModal'); renderAll();
+  showToast('🗑 Görev silindi!');
+}
+function toggleStatus(id) {
+  const ev = state.events.find(e=>e.id===id);
+  if(ev){
+    ev.status = ev.status==='pending'?'done':'pending';
+    save(); renderAll();
+    showToast(ev.status==='done'?'✅ Tamamlandı!':'⏳ Beklemeye alındı!');
+  }
+}
+
+// Drive link preview
+document.getElementById('evDriveLink').addEventListener('input', function() {
+  showDriveLinkPreview(this.value.trim());
+});
+function showDriveLinkPreview(url) {
+  const preview = document.getElementById('driveLinkPreview');
+  if(url && url.startsWith('http')) {
+    preview.style.display = 'flex';
+    preview.innerHTML = `<a href="${url}" target="_blank" class="drive-link-preview">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>${url}</span>
+    </a>`;
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+// ── APT MODAL ────────────────────────────────────────────
+function openAptModal(){renderAptManageList();openModal('aptModal');}
+function renderAptManageList(){
+  document.getElementById('aptManageList').innerHTML = state.apartments.map((a,i)=>
+    `<div class="apt-manage-item"><span>${a}</span><button class="del-apt" onclick="deleteApt(${i})">🗑</button></div>`
+  ).join('') || '<div style="text-align:center;color:var(--text-dim);font-size:13px;padding:20px;">Henüz apartman eklenmedi.</div>';
+}
+function addApt(){
+  const input=document.getElementById('newAptName');
+  const name=input.value.trim();
+  if(!name)return;
+  if(state.apartments.includes(name)){showToast('⚠️ Bu apartman zaten var!');return;}
+  state.apartments.push(name); input.value='';
+  save(); renderAptManageList(); renderSidebarApts();
+  updateReportAptSel();
+  showToast('✅ Apartman eklendi!');
+}
+function deleteApt(idx){
+  const name=state.apartments[idx];
+  const evCount=state.events.filter(e=>e.apt===name).length;
+  if(evCount>0&&!confirm(`"${name}" apartmanına ait ${evCount} görev de silinecek. Emin misiniz?`))return;
+  state.apartments.splice(idx,1);
+  state.events=state.events.filter(e=>e.apt!==name);
+  if(state.selectedApt===name) state.selectedApt=null;
+  save(); renderAptManageList(); renderAll();
+  updateReportAptSel();
+  showToast('🗑 Apartman silindi!');
+}
+
+// ── REPORTS ──────────────────────────────────────────────
+function initReport() {
+  const sel = document.getElementById('reportMonthSel');
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const now = new Date();
+  sel.innerHTML = '';
+  for(let i=0;i<12;i++){
+    const m = (now.getMonth()-i+12)%12;
+    const y = now.getMonth()-i < 0 ? now.getFullYear()-1 : now.getFullYear();
+    const val = `${y}-${String(m+1).padStart(2,'0')}`;
+    sel.innerHTML += `<option value="${val}" ${i===0?'selected':''}>${months[m]} ${y}</option>`;
+  }
+  updateReportAptSel();
+  renderReport();
+}
+
+function updateReportAptSel() {
+  const sel = document.getElementById('reportAptSel');
+  if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Tüm Apartmanlar</option>' +
+    state.apartments.map(a=>`<option value="${a}" ${a===cur?'selected':''}>${a}</option>`).join('');
+}
+
+function renderReport() {
+  const sel = document.getElementById('reportMonthSel');
+  const aptSel = document.getElementById('reportAptSel');
+  if(!sel) return;
+  const [yr, mo] = sel.value.split('-').map(Number);
+  const aptFilter = aptSel ? aptSel.value : '';
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+  let events = state.events.filter(e => {
+    const d = new Date(e.date);
+    return d.getFullYear()===yr && d.getMonth()+1===mo;
+  });
+
+  if(aptFilter) {
+    events = events.filter(e=>e.apt===aptFilter);
+  }
+
+  const done    = events.filter(e=>e.status==='done').length;
+  const pending = events.filter(e=>e.status==='pending').length;
+  const total   = events.length;
+  const rate    = total>0 ? Math.round(done/total*100) : 0;
+
+  const ms = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+
+  let html = `<div id="reportPrintArea">
+  <div class="report-card">
+    <div class="report-section-title">📊 ${months[mo-1]} ${yr} — ${aptFilter||'Tüm Apartmanlar'} Özeti</div>
+    <div class="report-stat-grid">
+      <div class="report-stat"><div class="report-stat-val">${total}</div><div class="report-stat-lbl">Toplam Görev</div></div>
+      <div class="report-stat"><div class="report-stat-val" style="color:var(--green)">${done}</div><div class="report-stat-lbl">Tamamlanan</div></div>
+      <div class="report-stat"><div class="report-stat-val" style="color:var(--accent2)">${pending}</div><div class="report-stat-lbl">Bekleyen</div></div>
+      <div class="report-stat"><div class="report-stat-val" style="color:var(--amber)">${rate}%</div><div class="report-stat-lbl">Başarı Oranı</div></div>
+      <div class="report-stat"><div class="report-stat-val">${aptFilter?1:state.apartments.length}</div><div class="report-stat-lbl">Apartman</div></div>
+    </div>
+  </div>`;
+
+  if(events.length) {
+    html += `<div class="report-card">
+      <div class="report-section-title">📋 Görevler</div>
+      <table class="report-task-table">
+        <thead><tr><th>Tarih</th><th>Apartman</th><th>Görev</th><th>Durum</th><th>Drive</th></tr></thead>
+        <tbody>`;
+    events.sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(ev => {
+      const d = new Date(ev.date);
+      html += `<tr>
+        <td>${d.getDate()} ${ms[d.getMonth()]} ${d.getFullYear()}</td>
+        <td>${ev.apt}</td>
+        <td>${ev.note}</td>
+        <td><span class="status-badge ${ev.status}">${ev.status==='done'?'✅ Tamamlandı':'⏳ Bekliyor'}</span></td>
+        <td>${ev.driveLink?`<a href="${ev.driveLink}" target="_blank" style="color:var(--blue);text-decoration:none;">📁 Link</a>`:'—'}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+  } else {
+    html += `<div class="report-card"><div class="report-empty">Bu dönem için görev bulunamadı.</div></div>`;
+  }
+
+  html += `</div>`; // close reportPrintArea
+  document.getElementById('reportContent').innerHTML = html;
+}
+
+function downloadReport() {
+  const el = document.getElementById('reportPrintArea');
+  if(!el) { showToast('⚠️ Önce rapor oluşturun!'); return; }
+  showToast('📥 PDF hazırlanıyor...');
+
+  const sel = document.getElementById('reportMonthSel');
+  const aptSel = document.getElementById('reportAptSel');
+  const [yr, mo] = sel.value.split('-').map(Number);
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const fname = `HizmetPLUS_Rapor_${months[mo-1]}_${yr}${aptSel.value?'_'+aptSel.value:''}.pdf`;
+
+  const opt = {
+    margin: [10,10,10,10],
+    filename: fname,
+    image: {type:'jpeg',quality:.92},
+    html2canvas: {scale:2, backgroundColor:'#1E293B', useCORS:true},
+    jsPDF: {unit:'mm',format:'a4',orientation:'portrait'}
+  };
+
+  // Temp light style for PDF readability
+  const clone = el.cloneNode(true);
+  clone.style.background = '#fff';
+  clone.style.color = '#1a1a1a';
+  clone.style.padding = '20px';
+  clone.querySelectorAll('.report-stat').forEach(s=>{s.style.background='#f5f5f5';s.style.border='1px solid #ddd';});
+  clone.querySelectorAll('.report-card').forEach(c=>{c.style.background='#fff';c.style.border='1px solid #e0e0e0';c.style.marginBottom='12px';});
+  clone.querySelectorAll('.report-section-title').forEach(t=>{t.style.color='#1a1a1a';t.style.borderBottom='1px solid #ddd';});
+  clone.querySelectorAll('td,th').forEach(t=>{t.style.color='#1a1a1a';t.style.borderBottom='1px solid #eee';});
+  clone.querySelectorAll('.report-stat-val').forEach(v=>{v.style.color=v.style.color||'#1a1a1a';});
+
+  document.body.appendChild(clone);
+  clone.style.position='fixed';clone.style.left='-9999px';clone.style.top='0';clone.style.width='700px';
+  clone.style.zIndex='-1';
+
+  if(typeof html2pdf === 'undefined') {
+    showToast('⚠️ PDF kütüphanesi yüklenemedi!');
+    document.body.removeChild(clone);
+    return;
+  }
+  html2pdf().set(opt).from(clone).save().then(()=>{
+    document.body.removeChild(clone);
+    showToast('✅ PDF indirildi!');
+  }).catch(()=>{
+    document.body.removeChild(clone);
+    showToast('❌ PDF oluşturulamadı!');
+  });
+}
+
+// ── MODAL HELPERS ────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSidebar();}});
+let resizeT;
+window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(state.view==='calendar'&&currentPage==='calendar')renderCalendar();},200);});
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+// ── INIT (buluttan yükle) ─────────────────────────────────
+(async () => {
+  document.getElementById('dashPage').style.display = 'block';
+  document.getElementById('calPage').style.display  = 'none';
+  await load();
+  renderAll();
+  renderSidebarApts();
+  renderDashboard();
+})();
+</script>
+</body>
+</html>
